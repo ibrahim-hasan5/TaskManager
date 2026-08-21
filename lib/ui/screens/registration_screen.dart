@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
+import 'package:taskmanagement/data/auth_utility.dart';
 import 'package:taskmanagement/ui/widgets/screen_background.dart';
 
 class RegistrationScreen extends StatefulWidget {
@@ -44,10 +45,33 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     });
 
     if (response.isSuccess && response.body['status'] == 'success') {
-      Get.snackbar('Success', 'Registration successful! Please login.', backgroundColor: Colors.green, colorText: Colors.white);
-      Get.back();
+      // Auto login after successful registration
+      final loginResponse = await NetworkCaller.postRequest(Urls.login, {
+        "email": _emailController.text.trim(),
+        "password": _passwordController.text
+      });
+
+      if (loginResponse.isSuccess && loginResponse.body['status'] == 'success') {
+        String token = loginResponse.body['token'];
+        String email = _emailController.text.trim();
+        if(loginResponse.body['data'] != null && loginResponse.body['data'] is String) {
+          email = loginResponse.body['data'];
+        }
+        await AuthUtility.saveUserInfo(token, email);
+        Get.snackbar('Success', 'Registration successful!', backgroundColor: Colors.green, colorText: Colors.white);
+        Get.offAllNamed('/main');
+      } else {
+        Get.snackbar('Success', 'Registration successful! Please login.', backgroundColor: Colors.green, colorText: Colors.white);
+        Get.offAllNamed('/login');
+      }
     } else {
-      Get.snackbar('Error', 'Registration failed!', backgroundColor: Colors.red, colorText: Colors.white);
+      String errorMessage = 'Registration failed!';
+      if (response.errorMessage != null) {
+        errorMessage = response.errorMessage!;
+      } else if (response.body != null && response.body['data'] is String) {
+        errorMessage = response.body['data'];
+      }
+      Get.snackbar('Error', errorMessage, backgroundColor: Colors.red, colorText: Colors.white);
     }
   }
 

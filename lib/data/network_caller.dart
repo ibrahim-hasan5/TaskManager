@@ -7,8 +7,9 @@ class NetworkResponse {
   final bool isSuccess;
   final int statusCode;
   final dynamic body;
+  final String? errorMessage;
 
-  NetworkResponse(this.isSuccess, this.statusCode, this.body);
+  NetworkResponse(this.isSuccess, this.statusCode, this.body, {this.errorMessage});
 }
 
 class NetworkCaller {
@@ -30,7 +31,7 @@ class NetworkCaller {
         return NetworkResponse(false, response.statusCode, null);
       }
     } catch (e) {
-      return NetworkResponse(false, -1, null);
+      return NetworkResponse(false, -1, null, errorMessage: e.toString());
     }
   }
 
@@ -57,13 +58,13 @@ class NetworkCaller {
             true, response.statusCode, jsonDecode(response.body));
       } else if (response.statusCode == 401) {
         gotoLogin();
-        return NetworkResponse(false, response.statusCode, null);
+        return NetworkResponse(false, response.statusCode, null, errorMessage: 'Unauthorized');
       } else {
-        return NetworkResponse(false, response.statusCode, null);
+        return NetworkResponse(false, response.statusCode, null, errorMessage: 'Server Error ${response.statusCode}');
       }
     } catch (e) {
       print('API ERROR: $e');
-      return NetworkResponse(false, -1, null);
+      return NetworkResponse(false, -1, null, errorMessage: e.toString());
     }
   }
 

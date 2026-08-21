@@ -48,10 +48,12 @@ class _LoginScreenState extends State<LoginScreen> {
         await AuthUtility.saveUserInfo(token, email);
         Get.offAllNamed('/main');
       } else {
-        Get.snackbar('Error', 'Login failed! Incorrect credentials.', backgroundColor: Colors.red, colorText: Colors.white);
+        String errorMsg = 'Login failed! Incorrect credentials.';
+        if (response.body['data'] is String) errorMsg = response.body['data'];
+        Get.snackbar('Error', errorMsg, backgroundColor: Colors.red, colorText: Colors.white);
       }
     } else {
-      Get.snackbar('Error', 'Login failed! Check your internet connection.', backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar('Error', 'Login failed! Check your internet connection or API.', backgroundColor: Colors.red, colorText: Colors.white);
     }
   }
 
