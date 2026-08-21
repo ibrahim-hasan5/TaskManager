@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthUtility {
-  static AuthUtility._();
+  AuthUtility._();
   
   static String? token;
   static String? email;
