@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/auth_utility.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
@@ -42,10 +41,14 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
     if (response.isSuccess) {
       await AuthUtility.updateUserInfo(_emailController.text.trim());
-      Get.snackbar('Success', 'Profile updated successfully', backgroundColor: Colors.green, colorText: Colors.white);
-      Get.back();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated successfully'), backgroundColor: Colors.green));
+        Navigator.pop(context);
+      }
     } else {
-      Get.snackbar('Error', 'Failed to update profile', backgroundColor: Colors.red, colorText: Colors.white);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to update profile'), backgroundColor: Colors.red));
+      }
     }
   }
 

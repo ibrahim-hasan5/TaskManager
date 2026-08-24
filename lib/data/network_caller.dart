@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:taskmanagement/data/auth_utility.dart';
+import 'package:taskmanagement/main.dart';
 
 class NetworkResponse {
   final bool isSuccess;
@@ -37,10 +37,6 @@ class NetworkCaller {
 
   static Future<NetworkResponse> postRequest(String url, Map<String, dynamic> body) async {
     try {
-      print('=== API POST REQUEST ===');
-      print('URL: $url');
-      print('BODY: $body');
-      
       final response = await http.post(
         Uri.parse(url),
         headers: {
@@ -49,10 +45,7 @@ class NetworkCaller {
         },
         body: jsonEncode(body),
       );
-      
-      print('STATUS CODE: ${response.statusCode}');
-      print('RESPONSE BODY: ${response.body}');
-      
+
       if (response.statusCode == 200) {
         return NetworkResponse(
             true, response.statusCode, jsonDecode(response.body));
@@ -63,13 +56,12 @@ class NetworkCaller {
         return NetworkResponse(false, response.statusCode, null, errorMessage: 'Server Error ${response.statusCode}');
       }
     } catch (e) {
-      print('API ERROR: $e');
       return NetworkResponse(false, -1, null, errorMessage: e.toString());
     }
   }
 
   static void gotoLogin() async {
     await AuthUtility.clearUserInfo();
-    Get.offAllNamed('/login');
+    navigatorKey.currentState!.pushNamedAndRemoveUntil('/login', (route) => false);
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
 import 'package:taskmanagement/data/auth_utility.dart';
@@ -24,7 +23,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   Future<void> register() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     setState(() {
       _signUpInProgress = true;
     });
@@ -35,34 +34,48 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       "lastName": _lastNameController.text.trim(),
       "mobile": _mobileController.text.trim(),
       "password": _passwordController.text,
-      "photo": "" // Optional or handled later
+      "photo": ""
     };
 
-    final NetworkResponse response = await NetworkCaller.postRequest(Urls.registration, requestBody);
-    
+    final NetworkResponse response =
+        await NetworkCaller.postRequest(Urls.registration, requestBody);
+
     setState(() {
       _signUpInProgress = false;
     });
 
+    if (!mounted) return;
+
     if (response.isSuccess && response.body['status'] == 'success') {
-      // Auto login after successful registration
       final loginResponse = await NetworkCaller.postRequest(Urls.login, {
         "email": _emailController.text.trim(),
         "password": _passwordController.text
       });
 
+      if (!mounted) return;
+
       if (loginResponse.isSuccess && loginResponse.body['status'] == 'success') {
         String token = loginResponse.body['token'];
         String email = _emailController.text.trim();
-        if(loginResponse.body['data'] != null && loginResponse.body['data'] is String) {
+        if (loginResponse.body['data'] != null &&
+            loginResponse.body['data'] is String) {
           email = loginResponse.body['data'];
         }
         await AuthUtility.saveUserInfo(token, email);
-        Get.snackbar('Success', 'Registration successful!', backgroundColor: Colors.green, colorText: Colors.white);
-        Get.offAllNamed('/main');
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Registration successful!'),
+              backgroundColor: Colors.green),
+        );
+        Navigator.pushReplacementNamed(context, '/main');
       } else {
-        Get.snackbar('Success', 'Registration successful! Please login.', backgroundColor: Colors.green, colorText: Colors.white);
-        Get.offAllNamed('/login');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Registration successful! Please login.'),
+              backgroundColor: Colors.green),
+        );
+        Navigator.pushReplacementNamed(context, '/login');
       }
     } else {
       String errorMessage = 'Registration failed!';
@@ -71,7 +84,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       } else if (response.body != null && response.body['data'] is String) {
         errorMessage = response.body['data'];
       }
-      Get.snackbar('Error', errorMessage, backgroundColor: Colors.red, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(errorMessage), backgroundColor: Colors.red));
     }
   }
 
@@ -86,7 +100,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 64),
-                const Text('Join With Us', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.green)),
+                const Text('Join With Us',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green)),
                 const SizedBox(height: 16),
                 Form(
                   key: _formKey,
@@ -96,39 +114,47 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         controller: _emailController,
                         decoration: const InputDecoration(hintText: 'Email'),
                         keyboardType: TextInputType.emailAddress,
-                        validator: (value) => value?.isEmpty ?? true ? 'Enter email' : null,
+                        validator: (value) =>
+                            value?.isEmpty ?? true ? 'Enter email' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _firstNameController,
-                        decoration: const InputDecoration(hintText: 'First Name'),
-                        validator: (value) => value?.isEmpty ?? true ? 'Enter first name' : null,
+                        decoration:
+                            const InputDecoration(hintText: 'First Name'),
+                        validator: (value) =>
+                            value?.isEmpty ?? true ? 'Enter first name' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _lastNameController,
-                        decoration: const InputDecoration(hintText: 'Last Name'),
-                        validator: (value) => value?.isEmpty ?? true ? 'Enter last name' : null,
+                        decoration:
+                            const InputDecoration(hintText: 'Last Name'),
+                        validator: (value) =>
+                            value?.isEmpty ?? true ? 'Enter last name' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _mobileController,
                         decoration: const InputDecoration(hintText: 'Mobile'),
                         keyboardType: TextInputType.phone,
-                        validator: (value) => value?.isEmpty ?? true ? 'Enter mobile' : null,
+                        validator: (value) =>
+                            value?.isEmpty ?? true ? 'Enter mobile' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _passwordController,
-                        decoration: const InputDecoration(hintText: 'Password'),
+                        decoration:
+                            const InputDecoration(hintText: 'Password'),
                         obscureText: true,
-                        validator: (value) => value?.isEmpty ?? true ? 'Enter password' : null,
+                        validator: (value) =>
+                            value?.isEmpty ?? true ? 'Enter password' : null,
                       ),
                       const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
-                        child: _signUpInProgress 
-                            ? const Center(child: CircularProgressIndicator()) 
+                        child: _signUpInProgress
+                            ? const Center(child: CircularProgressIndicator())
                             : ElevatedButton(
                                 onPressed: register,
                                 child: const Icon(Icons.arrow_forward_ios),
@@ -141,12 +167,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text("Have an account?", style: TextStyle(color: Colors.black54)),
+                    const Text("Have an account?",
+                        style: TextStyle(color: Colors.black54)),
                     TextButton(
                       onPressed: () {
-                        Get.back();
+                        Navigator.pop(context);
                       },
-                      child: const Text('Sign in', style: TextStyle(color: Colors.green)),
+                      child: const Text('Sign in',
+                          style: TextStyle(color: Colors.green)),
                     )
                   ],
                 )

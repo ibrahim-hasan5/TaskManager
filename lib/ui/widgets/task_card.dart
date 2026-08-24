@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
-import 'package:get/get.dart';
 
 class TaskCard extends StatelessWidget {
   final Map<String, dynamic> task;
@@ -9,21 +8,25 @@ class TaskCard extends StatelessWidget {
 
   const TaskCard({super.key, required this.task, required this.onRefresh});
 
-  Future<void> updateStatus(String status) async {
+  Future<void> updateStatus(BuildContext context, String status) async {
     final response = await NetworkCaller.getRequest(Urls.updateTaskStatus(task['_id'], status));
     if (response.isSuccess) {
       onRefresh();
     } else {
-      Get.snackbar('Error', 'Could not update status', backgroundColor: Colors.red, colorText: Colors.white);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not update status'), backgroundColor: Colors.red));
+      }
     }
   }
 
-  Future<void> deleteTask() async {
+  Future<void> deleteTask(BuildContext context) async {
     final response = await NetworkCaller.getRequest(Urls.deleteTask(task['_id']));
     if (response.isSuccess) {
       onRefresh();
     } else {
-      Get.snackbar('Error', 'Could not delete task', backgroundColor: Colors.red, colorText: Colors.white);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not delete task'), backgroundColor: Colors.red));
+      }
     }
   }
 
@@ -39,8 +42,8 @@ class TaskCard extends StatelessWidget {
               return ListTile(
                 title: Text(status),
                 onTap: () {
-                  Get.back();
-                  updateStatus(status);
+                  Navigator.pop(context);
+                  updateStatus(context, status);
                 },
               );
             }).toList(),
@@ -80,7 +83,7 @@ class TaskCard extends StatelessWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: deleteTask,
+                      onPressed: () => deleteTask(context),
                     ),
                   ],
                 )

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/auth_utility.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
@@ -38,22 +37,26 @@ class _LoginScreenState extends State<LoginScreen> {
       _loginInProgress = false;
     });
 
+    if (!mounted) return;
+
     if (response.isSuccess) {
       if (response.body['status'] == 'success') {
         String token = response.body['token'];
-        String email = _emailController.text.trim(); // Ensure email is saved if not in data
+        String email = _emailController.text.trim();
         if(response.body['data'] != null && response.body['data'] is String) {
           email = response.body['data'];
         }
         await AuthUtility.saveUserInfo(token, email);
-        Get.offAllNamed('/main');
+        if (mounted) Navigator.pushReplacementNamed(context, '/main');
       } else {
         String errorMsg = 'Login failed! Incorrect credentials.';
         if (response.body['data'] is String) errorMsg = response.body['data'];
-        Get.snackbar('Error', errorMsg, backgroundColor: Colors.red, colorText: Colors.white);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMsg), backgroundColor: Colors.red));
       }
     } else {
-      Get.snackbar('Error', 'Login failed! Check your internet connection or API.', backgroundColor: Colors.red, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Login failed! Check your internet connection or API.'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -103,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Center(
                 child: TextButton(
                   onPressed: () {
-                    Get.to(() => const EmailVerificationScreen());
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const EmailVerificationScreen()));
                   },
                   child: const Text('Forgot Password?', style: TextStyle(color: Colors.grey)),
                 ),
@@ -114,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text("Don't have an account?", style: TextStyle(color: Colors.black54)),
                   TextButton(
                     onPressed: () {
-                      Get.to(() => const RegistrationScreen());
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const RegistrationScreen()));
                     },
                     child: const Text('Sign up', style: TextStyle(color: Colors.green)),
                   )

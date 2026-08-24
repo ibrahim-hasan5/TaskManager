@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
 import 'package:taskmanagement/ui/widgets/profile_summary.dart';
@@ -112,7 +111,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
       ),
       floatingActionButton: widget.status == 'New' ? FloatingActionButton(
         onPressed: () async {
-          final result = await Get.to(() => const AddNewTaskScreen());
+          final result = await Navigator.push(context, MaterialPageRoute(builder: (context) => const AddNewTaskScreen()));
           if (result == true) {
             getTasks();
             if (widget.showSummary) getSummary();

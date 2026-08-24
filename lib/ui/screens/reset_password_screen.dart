@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
 import 'package:taskmanagement/ui/widgets/screen_background.dart';
@@ -23,7 +22,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final confirmPassword = _confirmPasswordController.text;
     
     if (password.isEmpty || password != confirmPassword) {
-      Get.snackbar('Error', 'Passwords do not match', backgroundColor: Colors.red, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Passwords do not match'), backgroundColor: Colors.red),
+      );
       return;
     }
 
@@ -36,11 +37,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final response = await NetworkCaller.postRequest(Urls.recoverResetPass, body);
     setState(() { _resetInProgress = false; });
 
+    if (!mounted) return;
+
     if (response.isSuccess && response.body['status'] == 'success') {
-      Get.snackbar('Success', 'Password reset successful', backgroundColor: Colors.green, colorText: Colors.white);
-      Get.offAllNamed('/login');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password reset successful'), backgroundColor: Colors.green),
+      );
+      Navigator.pushReplacementNamed(context, '/login');
     } else {
-      Get.snackbar('Error', 'Reset failed!', backgroundColor: Colors.red, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reset failed!'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -85,7 +92,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 children: [
                   const Text("Have account?", style: TextStyle(color: Colors.black54)),
                   TextButton(
-                    onPressed: () { Get.offAllNamed('/login'); },
+                    onPressed: () { Navigator.pushReplacementNamed(context, '/login'); },
                     child: const Text('Sign in', style: TextStyle(color: Colors.green)),
                   )
                 ],

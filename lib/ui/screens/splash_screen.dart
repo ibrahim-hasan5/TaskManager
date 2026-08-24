@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/auth_utility.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -19,10 +18,12 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> navigateToNextScreen() async {
     await Future.delayed(const Duration(seconds: 2));
     final isLoggedIn = await AuthUtility.checkIfUserLoggedIn();
-    if (isLoggedIn) {
-      Get.offAllNamed('/main');
-    } else {
-      Get.offAllNamed('/login');
+    if (mounted) {
+      if (isLoggedIn) {
+        Navigator.pushReplacementNamed(context, '/main');
+      } else {
+        Navigator.pushReplacementNamed(context, '/login');
+      }
     }
   }
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
 import 'package:taskmanagement/ui/widgets/profile_summary.dart';
@@ -29,11 +28,17 @@ class _AddNewTaskScreenState extends State<AddNewTaskScreen> {
     });
     setState(() { _createTaskInProgress = false; });
 
+    if (!mounted) return;
+
     if (response.isSuccess) {
-      Get.back(result: true);
-      Get.snackbar('Success', 'Task created successfully', backgroundColor: Colors.green, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Task created successfully'), backgroundColor: Colors.green),
+      );
+      Navigator.pop(context, true);
     } else {
-      Get.snackbar('Error', 'Failed to create task', backgroundColor: Colors.red, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to create task'), backgroundColor: Colors.red),
+      );
     }
   }
 

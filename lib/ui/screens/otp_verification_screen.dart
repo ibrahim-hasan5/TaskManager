@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
 import 'package:taskmanagement/ui/screens/reset_password_screen.dart';
@@ -25,10 +24,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     final response = await NetworkCaller.getRequest(Urls.recoverVerifyOTP(widget.email, otp));
     setState(() { _verificationInProgress = false; });
 
+    if (!mounted) return;
+
     if (response.isSuccess && response.body['status'] == 'success') {
-      Get.to(() => ResetPasswordScreen(email: widget.email, otp: otp));
+      Navigator.push(context, MaterialPageRoute(
+        builder: (context) => ResetPasswordScreen(email: widget.email, otp: otp),
+      ));
     } else {
-      Get.snackbar('Error', 'OTP verification failed!', backgroundColor: Colors.red, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('OTP verification failed!'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -66,7 +71,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 children: [
                   const Text("Have account?", style: TextStyle(color: Colors.black54)),
                   TextButton(
-                    onPressed: () { Get.offAllNamed('/login'); },
+                    onPressed: () { Navigator.pushReplacementNamed(context, '/login'); },
                     child: const Text('Sign in', style: TextStyle(color: Colors.green)),
                   )
                 ],

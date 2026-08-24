@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/auth_utility.dart';
 import 'package:taskmanagement/ui/screens/update_profile_screen.dart';
 import 'package:taskmanagement/data/network_caller.dart';
@@ -13,7 +12,7 @@ class ProfileSummary extends StatelessWidget {
       color: Colors.green,
       child: ListTile(
         onTap: () {
-          Get.to(() => const UpdateProfileScreen());
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const UpdateProfileScreen()));
         },
         leading: const CircleAvatar(
           child: Icon(Icons.person),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:taskmanagement/data/network_caller.dart';
 import 'package:taskmanagement/data/urls.dart';
 import 'package:taskmanagement/ui/screens/otp_verification_screen.dart';
@@ -24,10 +23,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     final response = await NetworkCaller.getRequest(Urls.recoverVerifyEmail(email));
     setState(() { _verificationInProgress = false; });
 
+    if (!mounted) return;
+
     if (response.isSuccess && response.body['status'] == 'success') {
-      Get.to(() => OtpVerificationScreen(email: email));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => OtpVerificationScreen(email: email)));
     } else {
-      Get.snackbar('Error', 'Email verification failed!', backgroundColor: Colors.red, colorText: Colors.white);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email verification failed!'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -65,7 +68,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 children: [
                   const Text("Have account?", style: TextStyle(color: Colors.black54)),
                   TextButton(
-                    onPressed: () { Get.back(); },
+                    onPressed: () { Navigator.pop(context); },
                     child: const Text('Sign in', style: TextStyle(color: Colors.green)),
                   )
                 ],
